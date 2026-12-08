@@ -141,9 +141,11 @@ hiddenRow.check.checked = true
 hiddenRow.check.scripts.OnClick(hiddenRow.check)
 Expect(DansCraftTimersDB.realms.Camelot["Hidden Dan"].shown == true, "ticking shows it")
 
--- /dct lists everything
+-- /dct lists everything, in the tab being viewed
 T.printed = {}
 SlashCmdList.DANSCRAFTTIMERS("")
+Expect(#T.printed == 0 and #T.selected == 4, "/dct replies in the selected chat tab (got " .. #T.selected .. ")")
+T.printed, T.selected = T.selected, {}
 Expect(Printed("Boompala Dan|r: Transmute |cff40ff40ready|r, Transmute: Iron to Gold |cff40ff40ready|r") == 1, "/dct lists Boompala")
 Expect(Printed("Frosty Dan|r: Mooncloth 1d") == 1, "/dct lists Frosty with time left")
 

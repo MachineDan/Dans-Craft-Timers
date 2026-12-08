@@ -22,7 +22,13 @@ function FrameMethods:HookScript(name, fn)
     local old = self.scripts[name]
     self.scripts[name] = function(...) if old then old(...) end fn(...) end
 end
-function FrameMethods:RegisterEvent(e) self.events[e] = true end
+-- Events that exist on the Forever client (Blizzard_APIDocumentationGenerated); others throw like the game.
+local KNOWN_EVENTS = { PLAYER_LOGIN = true, SPELL_UPDATE_COOLDOWN = true, TRADE_SKILL_LIST_UPDATE = true,
+    LEARNED_SPELL_IN_SKILL_LINE = true, SKILL_LINES_CHANGED = true, UNIT_SPELLCAST_SUCCEEDED = true }
+function FrameMethods:RegisterEvent(e)
+    if not KNOWN_EVENTS[e] then error("Attempt to register unknown event \"" .. e .. "\"") end
+    self.events[e] = true
+end
 function FrameMethods:Show() self.shown = true end
 function FrameMethods:Hide() self.shown = false end
 function FrameMethods:SetShown(on) self.shown = on and true or false end
@@ -112,6 +118,9 @@ end
 
 T.printed = {}
 print = function(msg) T.printed[#T.printed + 1] = msg end
+-- The tab being viewed (a whisper tab, say) is not the main one print() writes to.
+T.selected = {}
+SELECTED_CHAT_FRAME = { AddMessage = function(_, msg) T.selected[#T.selected + 1] = msg end }
 strtrim = function(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
 geterrorhandler = function() return function(e) error(e) end end
 InCombatLockdown = function() return false end

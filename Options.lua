@@ -203,10 +203,10 @@ function ns.OpenOptions()
 end
 
 -- Lists every character's timers in chat.
-local function PrintAll()
+local function PrintAll(frame)
     local list, now = ns.Entries(), time()
     if #list == 0 then
-        ns.Print("None of your characters has a crafting cooldown yet.")
+        ns.Print("None of your characters has a crafting cooldown yet. Log in on a character that knows a transmute or Mooncloth.", frame)
         return
     end
     for _, e in ipairs(list) do
@@ -215,7 +215,7 @@ local function PrintAll()
             local left = (c.entry.readyAt or 0) - now
             parts[#parts + 1] = c.cd.label .. " " .. (left <= 0 and "|cff40ff40ready|r" or ns.TimeLeft(left))
         end
-        ns.Print(ns.DisplayName(e) .. ": " .. table.concat(parts, ", "))
+        ns.Print(ns.DisplayName(e) .. ": " .. table.concat(parts, ", "), frame)
     end
 end
 
@@ -223,18 +223,19 @@ SLASH_DANSCRAFTTIMERS1 = "/dct"
 SLASH_DANSCRAFTTIMERS2 = "/crafttimers"
 SlashCmdList.DANSCRAFTTIMERS = function(msg)
     local cmd = strtrim((msg or ""):lower())
+    local frame = SELECTED_CHAT_FRAME or DEFAULT_CHAT_FRAME
     if cmd == "" or cmd == "list" then
         ns.ReadCooldowns()
-        PrintAll()
+        PrintAll(frame)
     elseif cmd == "options" or cmd == "config" then
         ns.OpenOptions()
     elseif cmd == "reset" then
         Reset()
     elseif cmd == "debug" then
         local _, n = ns.DebugSnapshot()
-        ns.Print("Saved what the game reports for " .. n .. " crafting spells. It's written to disk on /reload or logout.")
+        ns.Print("Saved what the game reports for " .. n .. " crafting spells. It's written to disk on /reload or logout.", frame)
     else
-        ns.Print("Commands: |cffffd100/dct|r list timers, |cffffd100/dct options|r, |cffffd100/dct reset|r")
+        ns.Print("Commands: |cffffd100/dct|r list timers, |cffffd100/dct options|r, |cffffd100/dct reset|r", frame)
     end
 end
 

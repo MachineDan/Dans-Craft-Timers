@@ -64,8 +64,10 @@ end
 
 local function Now() return time() end
 
-function ns.Print(msg)
-    print("|cffffd100Dan's Craft Timers:|r " .. msg)
+-- Reminders go to the main chat tab; replies to /dct go to the tab you're looking at.
+function ns.Print(msg, frame)
+    msg = "|cffffd100Dan's Craft Timers:|r " .. msg
+    if frame and frame.AddMessage then frame:AddMessage(msg) else print(msg) end
 end
 
 local function IsSecret(v)
@@ -378,15 +380,18 @@ local function ReadSoon()
 end
 
 local events = CreateFrame("Frame")
+-- An unknown event name makes RegisterEvent throw and stops the whole file
+-- loading, so the optional ones go through pcall.
 events:RegisterEvent("PLAYER_LOGIN")
-events:RegisterEvent("SPELL_UPDATE_COOLDOWN")
-events:RegisterEvent("TRADE_SKILL_LIST_UPDATE")
-events:RegisterEvent("LEARNED_SPELL_IN_TAB")
-events:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
+for _, event in ipairs({ "SPELL_UPDATE_COOLDOWN", "TRADE_SKILL_LIST_UPDATE", "LEARNED_SPELL_IN_SKILL_LINE",
+                         "SKILL_LINES_CHANGED", "UNIT_SPELLCAST_SUCCEEDED" }) do
+    pcall(events.RegisterEvent, events, event)
+end
 events:SetScript("OnEvent", function(_, event, ...)
     if event == "PLAYER_LOGIN" then
         ns.LoadSettings()
-        ns.ReadCooldowns()
+        local ok, err = pcall(ns.ReadCooldowns)
+        if not ok then geterrorhandler()(err) end
         for _, fn in ipairs(ns.onLogin) do
             local ok, err = pcall(fn)
             if not ok then geterrorhandler()(err) end
