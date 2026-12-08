@@ -29,11 +29,16 @@ function FrameMethods:RegisterEvent(e)
     if not KNOWN_EVENTS[e] then error("Attempt to register unknown event \"" .. e .. "\"") end
     self.events[e] = true
 end
-function FrameMethods:Show() self.shown = true end
+function FrameMethods:Show()
+    local was = self.shown
+    self.shown = true
+    if not was and self.scripts.OnShow then self.scripts.OnShow(self) end
+end
 function FrameMethods:Hide() self.shown = false end
-function FrameMethods:SetShown(on) self.shown = on and true or false end
+function FrameMethods:SetShown(on) if on then self:Show() else self:Hide() end end
 function FrameMethods:IsShown() return self.shown end
 function FrameMethods:SetText(t) self.text = t end
+function FrameMethods:SetHeight(h) self.height = h end
 function FrameMethods:GetText() return self.text end
 function FrameMethods:SetChecked(on) self.checked = on and true or false end
 function FrameMethods:GetChecked() return self.checked end
@@ -41,7 +46,6 @@ function FrameMethods:SetDesaturated(on) self.desaturated = on end
 function FrameMethods:GetName() return self.name end
 function FrameMethods:GetWidth() return self.width or 140 end
 function FrameMethods:SetWidth(w) self.width = w end
-function FrameMethods:SetHeight(h) self.height = h end
 function FrameMethods:GetFrameLevel() return 2 end
 function FrameMethods:SetPoint(...) self.point = { ... } end
 function FrameMethods:CreateFontString() return NewFrame() end
@@ -57,10 +61,14 @@ function NewFrame(name)
     if name then _G[name] = f end
     return f
 end
-CreateFrame = function(kind, name)
+CreateFrame = function(kind, name, _, template)
     if kind == "CheckButton" and name then NewFrame(name .. "Text") end
-    return NewFrame(name)
+    local f = NewFrame(name)
+    if template == "ButtonFrameTemplate" then f.Inset = NewFrame() end
+    return f
 end
+UISpecialFrames = {}
+tinsert = table.insert
 local function Fire(event, ...)
     for _, f in ipairs(frames) do
         if f.events[event] and f.scripts.OnEvent then f.scripts.OnEvent(f, event, ...) end
@@ -158,13 +166,14 @@ end
 function T.Tick() for _, fn in ipairs(tickers) do fn() end end
 
 T.player, T.Fire, T.NewFrame = player, Fire, NewFrame
+function T.AllFrames() return frames end
 
 -- Loading again acts like a fresh session: the old copy's frames stop listening.
 function T.LoadAddon()
     for _, frame in ipairs(frames) do frame.events = {} end
     timers, tickers = {}, {}
     local ns = {}
-    for _, file in ipairs({ "Core.lua", "Button.lua", "Options.lua" }) do
+    for _, file in ipairs({ "Core.lua", "Button.lua", "Window.lua", "Options.lua" }) do
         assert(loadfile(file))("DansCraftTimers", ns)
     end
     return ns

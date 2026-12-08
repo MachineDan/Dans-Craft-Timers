@@ -224,7 +224,9 @@ SLASH_DANSCRAFTTIMERS2 = "/crafttimers"
 SlashCmdList.DANSCRAFTTIMERS = function(msg)
     local cmd = strtrim((msg or ""):lower())
     local frame = SELECTED_CHAT_FRAME or DEFAULT_CHAT_FRAME
-    if cmd == "" or cmd == "list" then
+    if cmd == "" or cmd == "show" then
+        ns.ToggleWindow()
+    elseif cmd == "list" then
         ns.ReadCooldowns()
         PrintAll(frame)
     elseif cmd == "options" or cmd == "config" then
@@ -235,13 +237,13 @@ SlashCmdList.DANSCRAFTTIMERS = function(msg)
         local _, n = ns.DebugSnapshot()
         ns.Print("Saved what the game reports for " .. n .. " crafting spells. It's written to disk on /reload or logout.", frame)
     else
-        ns.Print("Commands: |cffffd100/dct|r list timers, |cffffd100/dct options|r, |cffffd100/dct reset|r", frame)
+        ns.Print("Commands: |cffffd100/dct|r timers window, |cffffd100/dct list|r timers in chat, |cffffd100/dct options|r, |cffffd100/dct reset|r", frame)
     end
 end
 
 -- The AddOns compartment menu next to the minimap (## AddonCompartmentFunc in the TOC).
-function DansCraftTimers_OnCompartmentClick()
-    ns.OpenOptions()
+function DansCraftTimers_OnCompartmentClick(_, mouseButton)
+    if mouseButton == "RightButton" then ns.OpenOptions() else ns.ToggleWindow() end
 end
 function DansCraftTimers_OnCompartmentEnter(_, button)
     GameTooltip:SetOwner(button, "ANCHOR_LEFT")

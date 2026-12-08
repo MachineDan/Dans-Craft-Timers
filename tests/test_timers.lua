@@ -141,9 +141,32 @@ hiddenRow.check.checked = true
 hiddenRow.check.scripts.OnClick(hiddenRow.check)
 Expect(DansCraftTimersDB.realms.Camelot["Hidden Dan"].shown == true, "ticking shows it")
 
--- /dct lists everything, in the tab being viewed
-T.printed = {}
+-- Window: left-click on the icon opens it, again closes it
+DansCraftTimersButton.scripts.OnClick(DansCraftTimersButton, "LeftButton")
+local win = DansCraftTimersFrame
+Expect(win and win.shown == true, "left-click opens the timers window")
+local shownText = {}
+for _, f in ipairs(T.AllFrames()) do
+    if f.shown and f.label and f.label.text then
+        shownText[#shownText + 1] = f.label.text .. "=" .. tostring(f.time.text)
+    end
+end
+local joined = table.concat(shownText, "; ")
+Expect(joined:find("Boompala Dan|r=;") and joined:find("Transmute=|cff40ff40Ready|r", 1, true)
+    and joined:find("Frosty Dan|r=;") and joined:find("Mooncloth=1d", 1, true), "window lists characters and times: " .. joined)
+Expect(joined:find("Hidden Dan|r=;", 1, true), "a character ticked back on in the options shows in the window")
+Expect(win.height and win.height > 100, "window sized to its rows")
+DansCraftTimersButton.scripts.OnClick(DansCraftTimersButton, "LeftButton")
+Expect(win.shown == false, "second click closes it")
 SlashCmdList.DANSCRAFTTIMERS("")
+Expect(win.shown == true, "/dct opens it")
+SlashCmdList.DANSCRAFTTIMERS("")
+Expect(win.shown == false, "/dct closes it")
+Expect(UISpecialFrames[1] == "DansCraftTimersFrame", "Esc closes the window")
+
+-- /dct list prints everything, in the tab being viewed
+T.printed = {}
+SlashCmdList.DANSCRAFTTIMERS("list")
 Expect(#T.printed == 0 and #T.selected == 4, "/dct replies in the selected chat tab (got " .. #T.selected .. ")")
 T.printed, T.selected = T.selected, {}
 Expect(Printed("Boompala Dan|r: Transmute |cff40ff40ready|r, Transmute: Iron to Gold |cff40ff40ready|r") == 1, "/dct lists Boompala")

@@ -12,4 +12,5 @@
 
 Core.lua
 Button.lua
+Window.lua
 Options.lua

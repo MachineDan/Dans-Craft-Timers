@@ -40,11 +40,12 @@ function ns.FillTooltip(tooltip)
         end
     end
     tooltip:AddLine(" ")
-    tooltip:AddLine("Click for options. Drag to move.", 0.5, 0.5, 0.5)
+    tooltip:AddLine("Click: timers window. Right-click: options. Drag to move.", 0.5, 0.5, 0.5)
 end
 
 -- Dimmed when nothing is ready; in color with a count when something is.
 function ns.Refresh()
+    if ns.UpdateWindow then ns.UpdateWindow() end
     if not button then return end
     button:SetShown(ns.db.icon)
     local ready = ns.ReadyCount()
@@ -103,7 +104,10 @@ ns.OnLogin(function()
         GameTooltip:Show()
     end)
     button:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    button:SetScript("OnClick", function() ns.OpenOptions() end)
+    button:SetScript("OnClick", function(_, mouseButton)
+        GameTooltip:Hide()
+        if mouseButton == "RightButton" then ns.OpenOptions() else ns.ToggleWindow() end
+    end)
     button:SetScript("OnDragStart", function(self)
         self:LockHighlight()
         self:SetScript("OnUpdate", DragUpdate)

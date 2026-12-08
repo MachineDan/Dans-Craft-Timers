@@ -9,7 +9,8 @@ Never forget a transmute again. Dan's Craft Timers remembers when your crafting 
 Log in once on each crafter so the addon learns its cooldowns; after that its timers are kept while you play other characters.
 
 ## Commands
-- `/dct` — list every character's timers in chat
+- `/dct` — open or close the timers window (or left-click the minimap icon)
+- `/dct list` — list every character's timers in chat
 - `/dct options` — options page (also Esc → Options → AddOns)
 - `/dct reset` — default settings
 
