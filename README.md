@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="media/dans-craft-timers-logo.webp" alt="Dan's Craft Timers logo" width="320">
+</p>
+
 # Dan's Craft Timers
 
 Never forget a transmute again: your crafting cooldowns on every character, with a reminder when one is ready.
