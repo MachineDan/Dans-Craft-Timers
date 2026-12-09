@@ -61,9 +61,9 @@ function ns.Refresh()
 end
 
 ns.OnLogin(function()
-    -- Not named "...MinimapButton": MinimapButtonButton would tuck it into its
-    -- drawer, and the point is to see it light up.
-    button = CreateFrame("Button", "DansCraftTimersButton", Minimap)
+    -- Named "...MinimapButton" so MinimapButtonButton (and similar addons) collect it into their
+    -- container like the other addons' minimap buttons.
+    button = CreateFrame("Button", "DansCraftTimersMinimapButton", Minimap)
     button:SetSize(31, 31)
     button:SetFrameStrata("MEDIUM")
     button:SetFrameLevel(Minimap:GetFrameLevel() + 8)

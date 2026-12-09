@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The minimap icon goes into MinimapButtonButton's container with the other addons' buttons.
 First version of **Dan's Craft Timers**: crafting cooldown reminders for WoW Forever.
 
 - Tracks the shared **Transmute** cooldown (Arcanite, Legionite, elemental transmutes, Refined Scale of Onyxia, Elemental Fire), **Transmute: Iron to Gold**, **Transmute: Mithril to Truesilver** and **Mooncloth** for every character you log in on.

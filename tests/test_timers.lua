@@ -41,7 +41,8 @@ Expect(Printed("Frosty") == 0, "Frosty's Mooncloth isn't ready, not announced")
 Expect(Printed("Hidden") == 0, "hidden character not announced")
 Expect(Printed("Transmute") == 0, "Boompala's transmute isn't ready yet")
 
-local button = DansCraftTimersButton
+local button = DansCraftTimersMinimapButton
+Expect(button ~= nil and button:GetName():match("MinimapButton$") ~= nil, "named so minimap button collectors pick it up")
 Expect(button and button.count.text == "1" and button.icon.desaturated == false, "icon lit with a count of 1")
 
 -- Tooltip --------------------------------------------------------------------------------------
@@ -119,15 +120,15 @@ T.printed = {}
 T.Advance(7201)
 T.Tick()
 Expect(#T.printed == 0, "chat off: no lines")
-Expect(DansCraftTimersButton.count.text == "3", "icon still counts (got " .. tostring(DansCraftTimersButton.count.text) .. ")")
+Expect(DansCraftTimersMinimapButton.count.text == "3", "icon still counts (got " .. tostring(DansCraftTimersMinimapButton.count.text) .. ")")
 DansCraftTimersDB.chat = true
 
 ns.optionChecks.icon.checked = false
 ns.optionChecks.icon.scripts.OnClick(ns.optionChecks.icon)
-Expect(DansCraftTimersDB.icon == false and DansCraftTimersButton.shown == false, "icon checkbox hides the icon")
+Expect(DansCraftTimersDB.icon == false and DansCraftTimersMinimapButton.shown == false, "icon checkbox hides the icon")
 ns.optionChecks.icon.checked = true
 ns.optionChecks.icon.scripts.OnClick(ns.optionChecks.icon)
-Expect(DansCraftTimersButton.shown == true, "and shows it again")
+Expect(DansCraftTimersMinimapButton.shown == true, "and shows it again")
 
 -- Options list: every character, hidden ones too, with their summary
 ns.RefreshOptions()
@@ -142,7 +143,7 @@ hiddenRow.check.scripts.OnClick(hiddenRow.check)
 Expect(DansCraftTimersDB.realms.Camelot["Hidden Dan"].shown == true, "ticking shows it")
 
 -- Window: left-click on the icon opens it, again closes it
-DansCraftTimersButton.scripts.OnClick(DansCraftTimersButton, "LeftButton")
+DansCraftTimersMinimapButton.scripts.OnClick(DansCraftTimersMinimapButton, "LeftButton")
 local win = DansCraftTimersFrame
 Expect(win and win.shown == true, "left-click opens the timers window")
 local shownText = {}
@@ -156,7 +157,7 @@ Expect(joined:find("Boompala Dan|r=;") and joined:find("Transmute=|cff40ff40Read
     and joined:find("Frosty Dan|r=;") and joined:find("Mooncloth=1d", 1, true), "window lists characters and times: " .. joined)
 Expect(joined:find("Hidden Dan|r=;", 1, true), "a character ticked back on in the options shows in the window")
 Expect(win.height and win.height > 100, "window sized to its rows")
-DansCraftTimersButton.scripts.OnClick(DansCraftTimersButton, "LeftButton")
+DansCraftTimersMinimapButton.scripts.OnClick(DansCraftTimersMinimapButton, "LeftButton")
 Expect(win.shown == false, "second click closes it")
 SlashCmdList.DANSCRAFTTIMERS("")
 Expect(win.shown == true, "/dct opens it")
@@ -188,9 +189,9 @@ ns = T.LoadAddon()
 DansCraftTimersDB = nil
 Fire("PLAYER_LOGIN")
 T.RunTimers()
-DansCraftTimersButton.scripts.OnEnter(DansCraftTimersButton)
+DansCraftTimersMinimapButton.scripts.OnEnter(DansCraftTimersMinimapButton)
 Expect(GameTooltip.lines[2].left:find("None of your characters"), "empty tooltip explains")
-Expect(DansCraftTimersButton.icon.desaturated == true and DansCraftTimersButton.count.text == "", "icon dimmed with no count")
+Expect(DansCraftTimersMinimapButton.icon.desaturated == true and DansCraftTimersMinimapButton.count.text == "", "icon dimmed with no count")
 Expect(#T.printed == 0, "nothing printed")
 
 T.Done()
