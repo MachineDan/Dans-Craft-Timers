@@ -2,7 +2,7 @@
 ## Title: Dan's Craft Timers
 ## Notes: Reminds you in chat and on the minimap when a transmute or Mooncloth is ready again on any of your characters.
 ## Author: Daniel
-## Version: 0.1.0
+## Version: 1.0.0
 ## IconTexture: Interface\Icons\Trade_Alchemy
 ## Category: Professions
 ## SavedVariables: DansCraftTimersDB
